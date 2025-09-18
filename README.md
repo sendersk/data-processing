@@ -56,7 +56,7 @@ data_processing/
 
 ### 1. Clone the repository
 ```
-git clone
+git clone https://github.com/sendersk/data-processing.git
 cd data-processing
 ```
 
