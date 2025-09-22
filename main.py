@@ -7,12 +7,14 @@ from utils import is_valid_firstname, is_valid_lastname, is_valid_email, is_vali
 # Load environment variables from a .env file into the system environment
 load_dotenv()
 
-# Get the data directory and logs directory paths from environment variables
+# Get the data, logs and reports directory paths from environment variables
 DATA_DIR = os.getenv("DATA_DIR")
 LOGS_DIR = os.getenv("LOGS_DIR")
+REPORTS_DIR = os.getenv("REPORTS_DIR")
 
-# Ensure the logs directory exists
+# Ensure the logs and reports directories exists
 os.makedirs(LOGS_DIR, exist_ok=True)
+os.makedirs(REPORTS_DIR, exist_ok=True)
 
 # Configure logging settings
 log_file_path = os.path.join(LOGS_DIR, "process.log")
