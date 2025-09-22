@@ -1,4 +1,5 @@
 import re
+import pycountry
 
 
 # Validate first name
@@ -40,7 +41,7 @@ def is_valid_email(email: str) -> bool:
 
 
 # Validate country code
-VALID_COUNTRY_CODES = {"PL", "US", "DE", "FR", "GB", "IT", "ES"}
+VALID_COUNTRY_CODES = {country.alpha_2 for country in pycountry.countries}
 
 def is_valid_country_code(code: str) -> bool:
     """
