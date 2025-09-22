@@ -31,10 +31,37 @@ for filename in os.listdir(DATA_DIR):
         # Construct full file path
         file_path = os.path.join(DATA_DIR, filename)
         try:
-            # Attempt to read the CSV file into a pandas DataFrame
+            # Load CSV
             df = pd.read_csv(file_path)
+            logging.info(f"Loaded {filename} with {len(df)} rows")
             # Print success message
-            print(f"✅ Loaded {filename}, {len(df)} lines")
+            print(f"Loaded {filename}, {len(df)} rows")
+
+            # Apply validation functions
+            df["valid_firstname"] = df["first_name"].apply(is_valid_firstname)
+            df["valid_lastname"] = df["last_name"].apply(is_valid_lastname)
+            df["valid_email"] = df["email"].apply(is_valid_email)
+            df["valid_country_code"] = df["country_code"].apply(is_valid_country_code)
+
+            # Identify invalid rows
+            invalid_rows = df[
+                (~df["valid_firstname"]) |
+                (~df["valid_lastname"]) |
+                (~df["valid_email"]) |
+                (~df["valid_country_code"])
+            ]
+
+            if not invalid_rows.empty:
+                # Save invalid rows to a CSV in the reports directory
+                report_file = os.path.join(REPORTS_DIR, f"invalid_{filename}")
+                invalid_rows.to_csv(report_file, index=False)
+                logging.info(f"{len(invalid_rows)} invalid rows found in {filename}. Saved to {report_file}")
+                print(f"{len(invalid_rows)} invalid rows found. Saved to {report_file}")
+            else:
+                logging.info(f"No invalid rows found in {filename}")
+                print(f"No invalid rows found in {filename}")
+
         except Exception as e:
             # If reading fails , print an error message with the exception
-            print(f"❌ Problem with file {filename}: {e}")
+            logging.error(f"Error processing {filename}: {e}")
+            print(f"Problem with file {filename}: {e}")
