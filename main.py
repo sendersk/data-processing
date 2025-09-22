@@ -51,8 +51,26 @@ for filename in os.listdir(DATA_DIR):
                 (~df["valid_country_code"])
             ]
 
+            # Summary statistics
+            total_rows = len(df)
+            invalid_count = len(invalid_rows)
+            valid_count = total_rows - invalid_count
+            valid_percent = (valid_count / total_rows) * 100 if total_rows > 0 else 0
+
+            # Print summary to console
+            print(f"Summary for: {filename}")
+            print(f"Total rows: {total_rows}")
+            print(f"Valid rows: {valid_count}")
+            print(f"Invalid rows: {invalid_count} ({valid_percent:.2f}%)")
+
+            # Log summary
+            logging.info(
+                f"{filename} summary: Total={total_rows}, Valid={valid_count}, "
+                f"Invalid={invalid_count} ({valid_percent:.2f}%)"
+            )
+
+            # Save invalid rows to a CSV in the reports directory
             if not invalid_rows.empty:
-                # Save invalid rows to a CSV in the reports directory
                 report_file = os.path.join(REPORTS_DIR, f"invalid_{filename}")
                 invalid_rows.to_csv(report_file, index=False)
                 logging.info(f"{len(invalid_rows)} invalid rows found in {filename}. Saved to {report_file}")
@@ -62,6 +80,6 @@ for filename in os.listdir(DATA_DIR):
                 print(f"No invalid rows found in {filename}")
 
         except Exception as e:
-            # If reading fails , print an error message with the exception
+            # If reading fails, print an error message with the exception
             logging.error(f"Error processing {filename}: {e}")
             print(f"Problem with file {filename}: {e}")
