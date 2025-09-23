@@ -24,6 +24,10 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s" # Log format with timestamp, level, and message
 )
 
+
+# Store summary for all files
+summary_data = []
+
 # Loop through all files in the data directory
 for filename in os.listdir(DATA_DIR):
     # Only process files with a .csv extension
@@ -43,31 +47,38 @@ for filename in os.listdir(DATA_DIR):
             df["valid_email"] = df["email"].apply(is_valid_email)
             df["valid_country_code"] = df["country_code"].apply(is_valid_country_code)
 
-            # Identify invalid rows
-            invalid_rows = df[
-                (~df["valid_firstname"]) |
-                (~df["valid_lastname"]) |
-                (~df["valid_email"]) |
-                (~df["valid_country_code"])
-            ]
+            # Calculate overall row validity
+            df["is_valid"] = (
+                df["valid_firstname"] &
+                df["valid_lastname"] &
+                df["valid_email"] &
+                df["valid_country_code"]
+            )
+
+            # Filter invalid rows
+            invalid_rows = df[~df["is_valid"]]
+            if not invalid_rows.empty:
+                report_path = os.path.join(REPORTS_DIR, f"invalid_{filename}")
+                invalid_rows.to_csv(report_path, index=False)
+                logging.warning(f"{filename}: {len(invalid_rows)} invalid rows saved to {report_path}")
 
             # Summary statistics
             total_rows = len(df)
-            invalid_count = len(invalid_rows)
-            valid_count = total_rows - invalid_count
-            valid_percent = (valid_count / total_rows) * 100 if total_rows > 0 else 0
+            valid_rows = df["is_valid"].sum()
+            invalid_rows_count = total_rows - valid_rows
+            valid_percent = round((valid_rows / total_rows) * 100, 2) if total_rows > 0 else 0
 
-            # Print summary to console
-            print(f"Summary for: {filename}")
-            print(f"Total rows: {total_rows}")
-            print(f"Valid rows: {valid_count}")
-            print(f"Invalid rows: {invalid_count} ({valid_percent:.2f}%)")
+            # Append to global summary
+            summary_data.append({
+                "filename": filename,
+                "total_rows": total_rows,
+                "valid_rows": valid_rows,
+                "invalid_rows": invalid_rows_count,
+                "valid_percent": valid_percent
+            })
 
             # Log summary
-            logging.info(
-                f"{filename} summary: Total={total_rows}, Valid={valid_count}, "
-                f"Invalid={invalid_count} ({valid_percent:.2f}%)"
-            )
+            logging.info(f"{filename}: {valid_rows}/{total_rows} valid rows ({valid_percent}%)")
 
             # Save invalid rows to a CSV in the reports directory
             if not invalid_rows.empty:
@@ -81,5 +92,13 @@ for filename in os.listdir(DATA_DIR):
 
         except Exception as e:
             # If reading fails, print an error message with the exception
-            logging.error(f"Error processing {filename}: {e}")
+            logging.error(f"Problem with file {filename}: {e}")
             print(f"Problem with file {filename}: {e}")
+
+# Save global summary
+if summary_data:
+    summary_df = pd.DataFrame(summary_data)
+    summary_path = os.path.join(REPORTS_DIR, "summary.csv")
+    summary_df.to_csv(summary_path, index=False)
+    logging.info(f"Global summary saved to {summary_path}")
+    print(f"\n Global summary saved to {summary_path}")
