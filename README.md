@@ -27,6 +27,7 @@ It reduces manual data cleaning effort and makes the workflow more reliable.
 ```commandline
 data_processing/
 ├── main.py # Main script
+├── tests.py # Manual tests for validation
 ├── utils.py # Helper functions (validations, etc.)
 ├── .env # Configuration (paths, constants)
 ├── requirements.txt
