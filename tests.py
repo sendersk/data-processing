@@ -43,3 +43,19 @@ cases = [
 for val, expected in cases:
     result = is_valid_lastname(val)
     print(f"{val!r:25} -> {result} (expected {expected})")
+
+# More Firstname tests
+cases = [
+    ("Anna", True),
+    ("Jean-Claude", True),
+    ("Mary Ann", True),
+    ("O'Connor", True),
+    ("J", False),
+    ("123", False),
+    (None, False),
+    ("An3a", False),
+]
+
+for val, expected in cases:
+    result = is_valid_firstname(val)
+    print(f"{val!r:20} -> {result} (expected {expected})")

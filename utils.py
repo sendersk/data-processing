@@ -5,14 +5,37 @@ import unicodedata
 # Validate first name
 def is_valid_firstname(firstname: str) -> bool:
     """
-    Validates that the first name:
-    - is a string
-    - has at least 2 characters
-    - contains only alphabetic characters
+    Validate a first name.
+
+    Rules:
+    - firstname must be a string and at least 2 non-space characters long
+    - allows multiple parts separated by spaces or hyphens
+    - allows internal apostrophes (') and typographic apostrophe (’)
+    - after removing apostrophes, each part must consist only of alphabetic characters
+    - returns False for None, Nan, numbers, or strings containing digits/symbols (except - and ')
     """
-    if not isinstance(firstname, str) or len(firstname.strip()) < 2:
+    # Basic type check
+    if not isinstance(firstname, str):
         return False
-    return firstname.isalpha()
+
+    # Normalize unicode and trim
+    name = unicodedata.normalize("NFKC", firstname).strip()
+    if len(name) < 2:
+        return False
+
+    # Split into parts on whitespace or hyphen (one or more)
+    parts = re.split(r"[\s\-]+", name)
+    if not parts:
+        return False
+
+    for part in parts:
+        # Allow ASCII apostrophe ' and typographic apostrophe ’
+        cleaned = part.replace("'", "").replace("’", "")
+        if cleaned == "" or not cleaned.isalpha():
+            return False
+
+    return True
+
 
 # Validate last name
 def is_valid_lastname(lastname: str) -> bool:
