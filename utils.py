@@ -1,6 +1,6 @@
 import re
 import pycountry
-
+import unicodedata
 
 # Validate first name
 def is_valid_firstname(firstname: str) -> bool:
@@ -17,15 +17,37 @@ def is_valid_firstname(firstname: str) -> bool:
 # Validate last name
 def is_valid_lastname(lastname: str) -> bool:
     """
-    Validates that the last name:
-    - is a string
-    - has at least 2 characters
-    - contains only alphabetic characters
-    """
-    if not isinstance(lastname, str) or len(lastname.strip()) < 2:
-        return False
-    return lastname.isalpha()
+    Validate a last name.
 
+    Rules:
+    - lastname must be a string and at least 2 non-space characters long
+    - allows multiple parts separated by spaces or hyphens
+    - allows internal apostrophes (') and typographic apostrophe (’)
+    - after removing apostrophes, each part must consist only of alphabetic characters
+    - returns False for None, Nan, numbers, or strings containing digits/symbols (except - and ')
+    """
+    # Basic type check (handles None, float('nan'), etc.)
+    if not isinstance(lastname, str):
+        return False
+
+    # Normalize unicode and trim
+    name = unicodedata.normalize("NFKC", lastname).strip()
+    if len(name) < 2:
+        return False
+
+    # Split into parts on whitespace or hyphen (one or more)
+    parts = re.split(r"[\s\-]+", name)
+    if not parts:
+        return False
+
+    for part in parts:
+        # Allow ASCII apostrophe ' and typographic apostrophe ’
+        cleaned = part.replace("'", "").replace("’", "")
+        # Each cleaned part must be non-empty and contain only letters
+        if cleaned == "" or not cleaned.isalpha():
+            return False
+
+    return True
 
 # Validate email
 def is_valid_email(email: str) -> bool:
